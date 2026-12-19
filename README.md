@@ -1,5 +1,7 @@
 # Umakanth Ayalasomayajula · Portfolio
 
+**Live:** [umakanth.vercel.app](https://umakanth.vercel.app)
+
 Interactive 3D portfolio for Uma, a Solutions Architect and Data Engineer building Snowflake and cloud data platforms for freight rail, asset management, energy, banking and healthcare.
 
 Built on [Naresh Khatri's 3D portfolio template](https://github.com/Naresh-Khatri/3d-portfolio) (MIT License). Thank you, Naresh.
