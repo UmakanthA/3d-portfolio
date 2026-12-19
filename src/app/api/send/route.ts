@@ -1,12 +1,12 @@
 import { EmailTemplate } from "@/components/email-template";
-import { config } from "@/data/config";
 import { Resend } from "resend";
 import { z } from "zod";
 
 // Created on first use so the site still builds when RESEND_API_KEY isn't set.
 let resend: Resend | null = null;
+// Messages go to CONTACT_EMAIL, a server-only env var, so no address ships in the site.
 function getResend(): Resend | null {
-  if (!process.env.RESEND_API_KEY) return null;
+  if (!process.env.RESEND_API_KEY || !process.env.CONTACT_EMAIL) return null;
   resend ??= new Resend(process.env.RESEND_API_KEY);
   return resend;
 }
@@ -50,14 +50,14 @@ export async function POST(req: Request) {
     const client = getResend();
     if (!client) {
       return Response.json(
-        { error: `The contact form isn't set up yet. Please email ${config.email}.` },
+        { error: "The contact form isn't set up yet. Please reach out on LinkedIn." },
         { status: 503 }
       );
     }
 
     const { data: resendData, error: resendError } = await client.emails.send({
       from: "Portfolio <onboarding@resend.dev>",
-      to: [config.email],
+      to: [process.env.CONTACT_EMAIL as string],
       subject: "Contact me from portfolio",
       react: EmailTemplate({
         fullName: zodData.fullName,

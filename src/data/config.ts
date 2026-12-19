@@ -36,7 +36,6 @@ const config = {
   heroName: "Uma",
   // hero line; reused as Person.description + llms.txt summary
   tagline: "Solutions Architect & Data Engineer",
-  email: "aumakanth1997@gmail.com",
   // TODO: change to your own domain (or the Vercel URL) once deployed
   site: "https://umakanth.vercel.app",
   // Put your public resume PDF at public/Umakanth_Ayalasomayajula_Resume.pdf

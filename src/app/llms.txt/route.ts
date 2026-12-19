@@ -43,7 +43,6 @@ export function GET() {
     "",
     "## Contact",
     "",
-    `- Email: ${config.email.replace("@", "(at)")}`,
     `- Contact form: ${config.site}/#contact`,
     `- GitHub: ${config.social.github}`,
     `- LinkedIn: ${config.social.linkedin}`,
