@@ -17,11 +17,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1,
     },
     {
-      url: `${config.site}/blogs`,
-      changeFrequency: "weekly",
-      priority: 0.7,
-    },
-    {
       url: `${config.site}/resume`,
       changeFrequency: "monthly",
       priority: 0.8,

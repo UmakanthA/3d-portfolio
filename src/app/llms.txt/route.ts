@@ -37,7 +37,7 @@ export function GET() {
     ...experience,
     "## Writing",
     "",
-    `- [Blog](${config.site}/blogs)`,
+    `- [Medium](${config.social.medium})`,
     ...posts,
     `- [Resume](${config.site}/resume)`,
     "",
