@@ -27,9 +27,9 @@ function isRateLimited(ip: string): boolean {
 }
 
 const Email = z.object({
-  fullName: z.string().min(2, "Full name is invalid!"),
-  email: z.string().email({ message: "Email is invalid!" }),
-  message: z.string().min(10, "Message is too short!"),
+  fullName: z.string().trim().min(2, "Full name is invalid!").max(100, "Name is too long!"),
+  email: z.string().trim().max(254, "Email is too long!").email({ message: "Email is invalid!" }),
+  message: z.string().trim().min(10, "Message is too short!").max(5000, "Message is too long!"),
 });
 export async function POST(req: Request) {
   try {
@@ -72,6 +72,7 @@ export async function POST(req: Request) {
 
     return Response.json(resendData);
   } catch (error) {
-    return Response.json({ error }, { status: 500 });
+    console.error("[contact] send failed", error);
+    return Response.json({ error: "Something went wrong. Please try again." }, { status: 500 });
   }
 }
