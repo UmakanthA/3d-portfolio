@@ -49,6 +49,17 @@ export default function KeyboardScene({ maxDpr }: { maxDpr: number }) {
     [0.5, Math.min(graphics.dpr, maxDpr)], [maxDpr, graphics.dpr]);
   const visibleLabel = useRef<string | null>(null);
   const heldKeys = useRef<KeyboardKey[]>([]);
+  // Touch has no hover: the last tapped key stays on screen until another key is tapped.
+  const stickyKey = useRef<KeyboardKey | null>(null);
+  const showLabel = useCallback((shown: KeyboardKey | null) => {
+    const labelId = shown?.labelId ?? scene.defaultLabelId;
+    if (labelId !== (visibleLabel.current ?? scene.defaultLabelId)) {
+      api.current?.setNodeVisible(visibleLabel.current ?? scene.defaultLabelId, false);
+      api.current?.setNodeVisible(labelId, true);
+    }
+    visibleLabel.current = shown?.labelId ?? null;
+    setSelected(shown?.skill ?? null);
+  }, [scene]);
   const input = useMemo(() => createKeyInput(scene.keys, scene.columns), [scene]);
   const { counts, total, available, recordPress } = useKeyboardCounts();
   useEffect(() => {
@@ -79,17 +90,10 @@ export default function KeyboardScene({ maxDpr }: { maxDpr: number }) {
       if (ready && !isLoading && !document.hidden) recordPress(key.skill.name);
       heldKeys.current.push(key);
     }
-    // latest still-held key wins; none held -> back to default prompt
-    const shown = heldKeys.current.at(-1) ?? null;
-    const labelId = shown?.labelId ?? scene.defaultLabelId;
-    if (labelId !== (visibleLabel.current ?? scene.defaultLabelId)) {
-      api.current?.setNodeVisible(visibleLabel.current ?? scene.defaultLabelId, false);
-      api.current?.setNodeVisible(labelId, true);
-    }
-    visibleLabel.current = shown?.labelId ?? null;
-    setSelected(shown?.skill ?? null);
+    // latest still-held key wins; then the last tapped key (touch); else the default prompt
+    showLabel(heldKeys.current.at(-1) ?? stickyKey.current ?? null);
     playSound(pressed);
-  }), [input, scene, playSound, markActive, ready, isLoading, recordPress]);
+  }), [input, scene, playSound, markActive, ready, isLoading, recordPress, showLabel]);
 
   const onPointerEvent = useCallback((event: ScenePointerEvent) => {
     const pointer = `pointer:${event.pointerId}`;
@@ -98,11 +102,16 @@ export default function KeyboardScene({ maxDpr }: { maxDpr: number }) {
         if (event.pointerType === "mouse") input.press("hover", event.nodeId);
         break;
       case "hoverExit": input.release("hover", event.nodeId); break;
-      case "pointerDown": input.press(pointer, event.nodeId); break;
+      case "pointerDown":
+        if (event.pointerType !== "mouse") {
+          stickyKey.current = scene.keys.find((key) => key.nodeId === event.nodeId) ?? stickyKey.current;
+        }
+        input.press(pointer, event.nodeId);
+        break;
       case "pointerUp":
       case "pointerCancel": input.release(pointer); break;
     }
-  }, [input]);
+  }, [input, scene]);
   const onLoad = useCallback(() => {
     if (failed.current) return;
     setLoadVersion((version) => version + 1);
@@ -123,13 +132,15 @@ export default function KeyboardScene({ maxDpr }: { maxDpr: number }) {
     if (!ready || !api.current) return;
     const controller = createKeyboardMotion(api.current, scene, (next) => {
       setSection(next);
+      stickyKey.current = null;
       input.releaseAll();
+      showLabel(null);
       const hash = next === "hero" ? "" : `#${next}`;
       window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search + hash);
     }, markActive);
     motion.current = controller;
     return () => { controller.dispose(); motion.current = null; };
-  }, [ready, loadVersion, scene, input, markActive]);
+  }, [ready, loadVersion, scene, input, markActive, showLabel]);
   useEffect(() => {
     motion.current?.setCounterEnabled(available);
   }, [available, ready, loadVersion, scene, input, markActive]);
